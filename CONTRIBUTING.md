@@ -5,7 +5,7 @@ Thanks for your interest in contributing! This guide will help you get started.
 ## Quick Start
 
 1. **Fork and clone** the repository
-2. **Install dependencies**: Rust toolchain, `hyprpaper`, `hyprctl`
+2. **Install dependencies**: Rust toolchain, `awww`, `hyprctl`
 3. **Build**: `cargo build --release`
 4. **Test**: `cargo test`
 5. **Run**: `./target/release/walt`

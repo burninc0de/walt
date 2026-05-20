@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::{
     collections::HashSet,
     path::PathBuf,
@@ -101,37 +103,20 @@ fn parse_monitors(json_str: &str) -> Vec<Monitor> {
 }
 
 pub fn set_wallpaper(wallpaper_path: &str) -> anyhow::Result<()> {
-    info!("applying wallpaper to all monitors path={wallpaper_path}");
-    preload_wallpaper_if_supported(wallpaper_path)?;
-    let monitors = get_monitors();
-    if monitors.is_empty() {
-        return Err(anyhow::anyhow!("No monitors found"));
-    }
-
-    let mut failures = Vec::new();
-    for monitor in monitors {
-        if let Err(error) = apply_wallpaper_to_monitor(&monitor.name, wallpaper_path) {
-            failures.push((monitor.name, error.to_string()));
-        }
-    }
-
-    summarize_multi_monitor_apply_failures(&failures)
+    info!("applying wallpaper with awww path={wallpaper_path}");
+    run_awww_img(wallpaper_path)
 }
 
 pub fn set_wallpaper_for_monitor(monitor_name: &str, wallpaper_path: &str) -> anyhow::Result<()> {
-    info!("applying wallpaper to single monitor monitor={monitor_name} path={wallpaper_path}");
-    preload_wallpaper_if_supported(wallpaper_path)?;
-    apply_wallpaper_to_monitor(monitor_name, wallpaper_path)
+    info!("applying wallpaper with awww monitor={monitor_name} path={wallpaper_path}");
+    run_awww_img(wallpaper_path)
 }
 
 pub fn set_wallpapers_for_monitors(assignments: &[(String, PathBuf)]) -> anyhow::Result<()> {
     info!("applying wallpaper batch assignments={}", assignments.len());
-    preload_unique_wallpapers(assignments, |wallpaper_path| {
-        preload_wallpaper_if_supported(&wallpaper_path.to_string_lossy())
-    })?;
 
-    for (monitor_name, wallpaper_path) in assignments {
-        apply_wallpaper_to_monitor(monitor_name, &wallpaper_path.to_string_lossy())?;
+    for wallpaper_path in unique_wallpaper_paths(assignments) {
+        run_awww_img(&wallpaper_path.to_string_lossy())?;
     }
 
     Ok(())
@@ -153,17 +138,8 @@ pub fn get_active_wallpapers() -> anyhow::Result<Vec<PathBuf>> {
 
 pub(crate) fn get_active_wallpaper_assignments_if_supported(
 ) -> anyhow::Result<Option<Vec<ActiveWallpaperAssignment>>> {
-    debug!("querying active wallpapers");
-    if cached_capability_support(&ACTIVE_QUERY_SUPPORT_CACHE) == CapabilitySupport::Unsupported {
-        debug!("skipping active wallpaper query because capability cache is unsupported");
-        return Ok(None);
-    }
-
-    compatibility_wrap_active_wallpaper_assignments(
-        run_hyprpaper_query_with_retry(&["listactive"], "Active wallpaper query failed").map(
-            |output| parse_active_wallpaper_assignments(&String::from_utf8_lossy(&output.stdout)),
-        ),
-    )
+    debug!("active wallpaper query unsupported for awww backend");
+    Ok(None)
 }
 
 fn parse_active_wallpaper_assignments(output: &str) -> Vec<ActiveWallpaperAssignment> {
@@ -463,16 +439,19 @@ fn unsupported_active_query_verification_message(
     )
 }
 
-fn apply_wallpaper_to_monitor(monitor_name: &str, wallpaper_path: &str) -> anyhow::Result<()> {
-    let arg = format!("{monitor_name},{wallpaper_path}");
-    debug!("applying hyprpaper wallpaper arg={arg}");
-    run_hyprpaper_command_with_retry(&["wallpaper", &arg], "wallpaper command failed")?;
-    if let Some(message) = unsupported_active_query_verification_message(cached_capability_support(
-        &ACTIVE_QUERY_SUPPORT_CACHE,
-    )) {
-        debug!("{message}");
+fn run_awww_img(wallpaper_path: &str) -> anyhow::Result<()> {
+    debug!("applying wallpaper via awww img path={wallpaper_path}");
+    let output = Command::new("awww").args(["img", wallpaper_path]).output()?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        Err(anyhow::anyhow!("awww command failed: {}", command_output_details(&output)))
     }
-    Ok(())
+}
+
+fn apply_wallpaper_to_monitor(_monitor_name: &str, wallpaper_path: &str) -> anyhow::Result<()> {
+    debug!("applying awww wallpaper path={wallpaper_path}");
+    run_awww_img(wallpaper_path)
 }
 
 fn ensure_hyprpaper_ready() -> anyhow::Result<()> {

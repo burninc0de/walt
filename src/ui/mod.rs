@@ -2870,7 +2870,6 @@ impl App {
         self.active_wallpaper_paths =
             active_wallpaper_paths_from_assignments(&self.active_wallpaper_assignments);
         self.refresh_active_wallpapers();
-        println!("Wallpaper set on {monitor_name}: {path_str}");
         Ok(())
     }
 
@@ -2887,7 +2886,6 @@ impl App {
         self.active_wallpaper_paths =
             active_wallpaper_paths_from_assignments(&self.active_wallpaper_assignments);
         self.refresh_active_wallpapers();
-        println!("Wallpaper set to: {path_str}");
         Ok(())
     }
 

@@ -1,6 +1,6 @@
 # Walt
 
-Walt is a wallpaper manager for Hyprland with both a terminal UI and a native desktop GUI. It lets you browse, preview, apply, randomize, and rotate wallpapers using `hyprpaper`, while keeping the TUI fast for keyboard-heavy workflows and the GUI focused on preview-driven browsing.
+Walt is a wallpaper manager for Hyprland with both a terminal UI and a native desktop GUI. It lets you browse, preview, apply, randomize, and rotate wallpapers using `awww`, while keeping the TUI fast for keyboard-heavy workflows and the GUI focused on preview-driven browsing.
 
 ![Walt banner](assets/walt-banner.jpg)
 
@@ -49,7 +49,7 @@ walt
 
 ### Requirements
 
-- `hyprpaper`
+- `awww`
 - `hyprctl`
 - an image-capable terminal for the TUI preview only:
   - Ghostty
@@ -163,13 +163,9 @@ windowrulev2 = center, class:^(com\.mitchellh\.ghostty\.walt)$
 
 If you want the GUI to float, the `windowrulev2` examples above apply to the GUI window class as well.
 
-Make sure `hyprpaper` is running:
+Walt uses `awww` to set wallpapers, and does not require `hyprpaper` to be running.
 
-```conf
-exec-once = hyprpaper
-```
-
-Walt works across older and newer `hyprpaper` behavior and falls back gracefully when active wallpaper status is unavailable.
+Walt works across older and newer `awww` behavior and falls back gracefully when active wallpaper status is unavailable.
 
 Debug logs are written to `~/.cache/walt/logs/walt.log`. Use `WALT_LOG=debug` to increase verbosity.
 
