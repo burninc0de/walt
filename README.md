@@ -1,6 +1,6 @@
 # Walt
 
-Walt is a wallpaper manager for Hyprland with both a terminal UI and a native desktop GUI. It lets you browse, preview, apply, randomize, and rotate wallpapers using `awww`, while keeping the TUI fast for keyboard-heavy workflows and the GUI focused on preview-driven browsing.
+Walt is a wallpaper manager for Hyprland with both a terminal UI and a native desktop GUI. This fork adds support for using `awww` to apply wallpapers instead of `hyprpaper`, while keeping the TUI fast for keyboard-heavy workflows and the GUI focused on preview-driven browsing.
 
 ![Walt banner](assets/walt-banner.jpg)
 
@@ -55,6 +55,8 @@ walt
   - Ghostty
   - Kitty
   - WezTerm
+
+> Note: This fork only changes wallpaper application to use `awww`.
 
 Build from source only:
 
